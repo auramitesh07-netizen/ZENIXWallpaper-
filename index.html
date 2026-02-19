@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallpaper Hub</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{background:#0e0e1a;color:#fff;}
+
+header{
+  text-align:center;
+  padding:25px;
+  background:linear-gradient(135deg,#7a00ff,#00e0ff);
+}
+
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+  padding:20px;
+}
+.controls input{
+  padding:10px 15px;
+  border-radius:25px;
+  border:none;
+  width:260px;
+}
+.controls button{
+  padding:10px 18px;
+  border:none;
+  border-radius:25px;
+  background:#7a00ff;
+  color:white;
+  cursor:pointer;
+}
+
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+  padding:20px;
+}
+.card{
+  border-radius:15px;
+  overflow:hidden;
+  cursor:pointer;
+  position:relative;
+}
+.card img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.card span{
+  position:absolute;
+  bottom:8px;
+  left:8px;
+  background:rgba(0,0,0,.6);
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:11px;
+}
+
+/* 🔥 MODAL FIX */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.85);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:999;
+}
+
+.modal-content{
+  display:flex;
+  flex-direction:column;   /* ⭐ MAIN FIX */
+  align-items:center;
+  gap:15px;
+  max-width:90%;
+}
+
+.modal img{
+  max-height:75vh;
+  width:auto;
+  border-radius:15px;
+}
+
+.download{
+  background:#00e0ff;
+  color:black;
+  padding:12px 30px;
+  border-radius:25px;
+  font-weight:bold;
+  text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>WALLPAPER HUB</h1>
+<p>500+ Category Wise Wallpapers</p>
+</header>
+
+<div class="controls">
+<input id="search" placeholder="Search wallpaper">
+<button onclick="filterWall('all')">All</button>
+<button onclick="filterWall('anime')">Anime</button>
+<button onclick="filterWall('cars')">Cars</button>
+<button onclick="filterWall('bikes')">Bikes</button>
+<button onclick="filterWall('nature')">Nature</button>
+<button onclick="filterWall('abstract')">Abstract</button>
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+<!-- MODAL -->
+<div class="modal" id="modal" onclick="closeModal()">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <img id="modalImg">
+    <a id="download" class="download">Download Wallpaper</a>
+  </div>
+</div>
+
+<script>
+const gallery=document.getElementById("gallery");
+const modal=document.getElementById("modal");
+const modalImg=document.getElementById("modalImg");
+const downloadBtn=document.getElementById("download");
+
+// CATEGORY IDS
+const data={
+anime:[1025,1027,1035,1062,1074,1084,1080,1069],
+cars:[1071,111,114,115,116,117,118,119],
+bikes:[1050,1051,1052,1053,1054,1055],
+nature:[1015,1016,1018,1019,1020,1021],
+abstract:[1033,1034,1037,1040,1041]
+};
+
+// LOAD WALLPAPERS
+Object.keys(data).forEach(cat=>{
+  data[cat].forEach(id=>{
+    const div=document.createElement("div");
+    div.className="card";
+    div.dataset.category=cat;
+    const src=`https://picsum.photos/id/${id}/1080/1920`;
+    div.innerHTML=`<img src="${src}"><span>${cat.toUpperCase()}</span>`;
+    div.onclick=()=>{
+      modal.style.display="flex";
+      modalImg.src=src;
+      downloadBtn.onclick=()=>downloadImage(src);
+    };
+    gallery.appendChild(div);
+  });
+});
+
+function filterWall(cat){
+  document.querySelectorAll(".card").forEach(c=>{
+    c.style.display=(cat==="all"||c.dataset.category===cat)?"block":"none";
+  });
+}
+
+function closeModal(){
+  modal.style.display="none";
+}
+
+function downloadImage(url){
+  fetch(url)
+    .then(r=>r.blob())
+    .then(b=>{
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(b);
+      a.download="wallpaper.jpg";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+}
+</script>
+
+</body>
+</html>
